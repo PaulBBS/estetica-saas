@@ -1,0 +1,10 @@
+{
+  "name": "Gestão para clínicas de estética",
+  "short_name": "Clínica",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f5",
+  "theme_color": "#2b1e2f",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
