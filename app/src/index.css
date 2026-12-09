@@ -1,12 +1,23 @@
 @import "tailwindcss";
 
+/* Visual aprovado em 09/12/2026 (tela inicial no canvas de design). */
 @theme {
-  --color-marca: #2b1e2f;
-  --color-destaque: #b4506a;
-  --color-fundo: #fbf8f5;
+  --font-sans: "Inter", Arial, sans-serif;
+  --color-primaria: #1e74c2;
+  --color-primaria-escura: #155a9c;
+  --color-primaria-clara: #e8f1fb;
+  --color-fundo: #e9eff6;
+  --color-painel: #f7f9fc;
+  --color-linha: #e1e7ef;
+  --color-texto: #1f2a37;
+  --color-suave: #5b6878;
+  --color-sucesso: #1e7a46;
+  --color-alerta: #8a5300;
+  --color-erro: #a12f1f;
 }
 
 body {
   background: var(--color-fundo);
-  color: #3e3039;
+  color: var(--color-texto);
+  font-family: var(--font-sans);
 }
