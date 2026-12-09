@@ -16,3 +16,5 @@ Documentos de produto que guiam o código. Os links abrem na conta do Paul.
 - Clínica pode assinar com CNPJ ou CPF (autônoma).
 - Telefone e e-mail da cliente ocultos para o profissional por padrão (`clinicas.profissional_ve_contato`).
 - A clínica sempre tem pelo menos um dono ativo.
+- P1 Clínica completo: dados e contato, endereço com busca de CEP, horário por dia com até 2 turnos sem sobreposição, feriados, grade da agenda, higienização, agendamento online com sinal e política de cancelamento, privacidade. Só o dono altera.
+- Pendente do P1: aviso de conflito com agendamentos já marcados, que entra junto com a agenda (I1).
