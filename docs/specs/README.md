@@ -18,3 +18,5 @@ Documentos de produto que guiam o código. Os links abrem na conta do Paul.
 - A clínica sempre tem pelo menos um dono ativo.
 - P1 Clínica completo: dados e contato, endereço com busca de CEP, horário por dia com até 2 turnos sem sobreposição, feriados, grade da agenda, higienização, agendamento online com sinal e política de cancelamento, privacidade. Só o dono altera.
 - Pendente do P1: aviso de conflito com agendamentos já marcados, que entra junto com a agenda (I1).
+- P2 Usuários e perfis: lista da equipe com papel, limite de desconto da recepção, profissional que vê a agenda das colegas, bloquear e reativar; convites de 72 horas por link (copiar ou WhatsApp), com aceite só pelo e-mail convidado; criação de conta; verificação em duas etapas obrigatória para o dono.
+- Pendente do P2: envio automático do convite por e-mail (entra com o Resend) e trava de duas etapas também no banco (entra com o Supabase ligado). Na hospedagem, o endereço /convite/... precisa abrir o app (configuração de página única).
