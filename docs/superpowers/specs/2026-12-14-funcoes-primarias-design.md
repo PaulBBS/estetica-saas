@@ -1,6 +1,6 @@
 # estetica-saas — Funções primárias (design)
 
-Data: 2026-12-14 · Status: aguardando aprovação
+Data: 2026-12-14 · Status: aprovado em 2026-12-14
 
 ## 1. Intenção
 
