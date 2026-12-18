@@ -46,6 +46,7 @@ export function ConfigClinica({ clinicaId, papel }: { clinicaId: string; papel: 
   const [aba, setAba] = useState<Aba>('Dados e contato')
   const [c, setC] = useState<Clinica | null>(null)
   const [turnos, setTurnos] = useState<Turno[]>([])
+  const [turnosSalvos, setTurnosSalvos] = useState('[]')
   const [fechados, setFechados] = useState<DiaFechado[]>([])
   const [aviso, setAviso] = useState('')
   const [erro, setErro] = useState('')
@@ -59,7 +60,9 @@ export function ConfigClinica({ clinicaId, papel }: { clinicaId: string; papel: 
       db.from('dias_fechados').select('id, data, motivo').eq('clinica_id', clinicaId).order('data'),
     ]).then(([cl, hr, df]) => {
       setC(cl.data as Clinica)
-      setTurnos(((hr.data ?? []) as Turno[]).map((t) => ({ ...t, abre: t.abre.slice(0, 5), fecha: t.fecha.slice(0, 5) })))
+      const lidos = ((hr.data ?? []) as Turno[]).map((t) => ({ ...t, abre: t.abre.slice(0, 5), fecha: t.fecha.slice(0, 5) }))
+      setTurnos(lidos)
+      setTurnosSalvos(JSON.stringify(lidos))
       setFechados((df.data ?? []) as DiaFechado[])
     })
   }, [clinicaId])
@@ -91,11 +94,19 @@ export function ConfigClinica({ clinicaId, papel }: { clinicaId: string; papel: 
     setSalvando(true)
     setErro('')
     setAviso('')
-    const { id, documento, tipo_documento, ...campos } = c!
-    void documento
-    void tipo_documento
-    const r1 = await supabase!.from('clinicas').update({ ...campos, cep: campos.cep ? soDigitos(campos.cep) : null, whatsapp: soDigitos(campos.whatsapp) }).eq('id', id)
-    const r2 = r1.error ? null : await supabase!.rpc('salvar_horarios', { p_clinica: id, p_horarios: turnos })
+    // Só os campos editáveis desta tela vão para o banco (o documento não muda depois do cadastro).
+    const editaveis = (({ nome_fantasia, razao_social, inscricao_municipal, whatsapp, telefone, email, instagram, site, cep, logradouro, numero,
+      complemento, bairro, cidade, uf, codigo_ibge, grade_minutos, higienizacao_minutos, online_ativo, online_antecedencia_min_horas,
+      online_antecedencia_max_dias, sinal_percentual, sinal_prazo_minutos, politica_cancelamento, profissional_ve_contato }) => ({
+      nome_fantasia, razao_social, inscricao_municipal, whatsapp: soDigitos(whatsapp), telefone, email, instagram, site,
+      cep: cep ? soDigitos(cep) : null, logradouro, numero, complemento, bairro, cidade, uf, codigo_ibge, grade_minutos,
+      higienizacao_minutos, online_ativo, online_antecedencia_min_horas, online_antecedencia_max_dias, sinal_percentual,
+      sinal_prazo_minutos, politica_cancelamento, profissional_ve_contato }))(c!)
+    const r1 = await supabase!.from('clinicas').update(editaveis).eq('id', c!.id)
+    // A semana de horários só é regravada quando mudou, para não encher o histórico.
+    const mudouHorario = JSON.stringify(turnos) !== turnosSalvos
+    const r2 = r1.error || !mudouHorario ? null : await supabase!.rpc('salvar_horarios', { p_clinica: c!.id, p_horarios: turnos })
+    if (!r1.error && !r2?.error && mudouHorario) setTurnosSalvos(JSON.stringify(turnos))
     setSalvando(false)
     const falha = r1.error ?? r2?.error
     if (!falha) return setAviso('Alterações salvas.')
