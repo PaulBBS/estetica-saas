@@ -21,3 +21,15 @@ insert into public.acessos (usuario_id, clinica_id, papel) values
 insert into public.horarios_funcionamento (clinica_id, dia_semana, turno, abre, fecha)
 select c.id, d, 1, '08:00', '19:00'
 from public.clinicas c cross join generate_series(1, 6) d;
+
+-- P6 Clientes: duas na Bela Forma e uma na Lumi (o contato entra junto, na mesma transação).
+begin;
+insert into public.clientes (id, clinica_id, nome, nascimento, etiquetas, origem) values
+  ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'José da Silva', '1985-04-12', '{VIP}', 'instagram'),
+  ('30000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'Maria Ângela Souza', '1992-11-30', '{Laser}', 'indicacao'),
+  ('30000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000002', 'Joana Lima', null, '{}', null);
+insert into public.clientes_contato (cliente_id, clinica_id, whatsapp, email, cpf) values
+  ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '99988887777', 'jose@exemplo.test', '52998224725'),
+  ('30000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', '11977776666', null, null),
+  ('30000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000002', '99988887777', null, '52998224725');
+commit;

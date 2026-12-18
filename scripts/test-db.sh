@@ -7,7 +7,7 @@ set -euo pipefail
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
 banco="estetica_teste"
 
-psql "$DATABASE_URL" -qX -v ON_ERROR_STOP=1 -c "drop database if exists $banco" -c "create database $banco"
+psql "$DATABASE_URL" -qX -v ON_ERROR_STOP=1 -c "drop database if exists $banco" -c "create database $banco encoding 'UTF8' lc_collate 'C' lc_ctype 'C' template template0"
 url_teste="${DATABASE_URL%/*}/$banco"
 
 rodar() { psql "$url_teste" -qX -v ON_ERROR_STOP=1 -f "$1"; }
