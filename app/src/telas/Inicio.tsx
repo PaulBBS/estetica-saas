@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react'
 import { nomeDoPapel, supabase, type Papel } from '../lib/supabase'
 import { Icone, type NomeIcone } from '../componentes/Icone'
+import { ConfigClinica } from './ConfigClinica'
 
 export type MinhaClinica = { id: string; nome_fantasia: string; papel: Papel }
 
 type Registro = { id: number; tabela: string; acao: string; feito_em: string }
 
-const menuLateral: { nome: string; icone: NomeIcone }[] = [
-  { nome: 'Início', icone: 'inicio' },
+type Tela = 'inicio' | 'clinica'
+
+const menuLateral: { nome: string; icone: NomeIcone; tela?: Tela }[] = [
+  { nome: 'Início', icone: 'inicio', tela: 'inicio' },
   { nome: 'Agenda', icone: 'agenda' },
   { nome: 'Clientes', icone: 'clientes' },
   { nome: 'Financeiro', icone: 'financeiro' },
-  { nome: 'Configurações', icone: 'configuracoes' },
+  { nome: 'Configurações da clínica', icone: 'configuracoes', tela: 'clinica' },
 ]
 
 const secoes = ['Agenda', 'Clientes', 'Serviços', 'Equipe e salas', 'Caixa', 'Pacotes']
@@ -30,6 +33,7 @@ export function Inicio({ clinicas, email, aoCadastrar }: { clinicas: MinhaClinic
   const [atualId, setAtualId] = useState(clinicas[0].id)
   const atual = clinicas.find((c) => c.id === atualId) ?? clinicas[0]
   const [historico, setHistorico] = useState<Registro[] | null>(null)
+  const [tela, setTela] = useState<Tela>('inicio')
 
   useEffect(() => {
     if (atual.papel !== 'dono') return setHistorico([])
@@ -51,7 +55,9 @@ export function Inicio({ clinicas, email, aoCadastrar }: { clinicas: MinhaClinic
           <div className="w-16 bg-primaria flex flex-col items-center gap-3.5 py-5">
             <div className="h-10 w-10 rounded-xl bg-white text-primaria font-bold flex items-center justify-center">E</div>
             {menuLateral.map((m, i) => (
-              <button key={m.nome} aria-label={m.nome} className={`h-11 w-11 rounded-xl flex items-center justify-center ${i === 0 ? 'mt-4 bg-white/20 text-white' : 'text-[#dcebfa] hover:bg-white/10'}`}>
+              <button key={m.nome} aria-label={m.nome} title={m.tela ? m.nome : `${m.nome}: em breve`} disabled={!m.tela}
+                aria-current={m.tela === tela ? 'page' : undefined} onClick={() => m.tela && setTela(m.tela)}
+                className={`h-11 w-11 rounded-xl flex items-center justify-center ${i === 0 ? 'mt-4 ' : ''}${m.tela === tela ? 'bg-white/20 text-white' : 'text-[#dcebfa] hover:bg-white/10 disabled:opacity-50'}`}>
                 <Icone nome={m.icone} />
               </button>
             ))}
@@ -86,6 +92,7 @@ export function Inicio({ clinicas, email, aoCadastrar }: { clinicas: MinhaClinic
         </nav>
 
         <main className="flex-[999_1_560px] min-w-0 p-7 flex flex-col gap-6">
+          {tela === 'clinica' ? <ConfigClinica key={atual.id} clinicaId={atual.id} papel={atual.papel} /> : <>
           <div className="flex flex-wrap gap-4 items-center justify-between">
             <label className="flex-[1_1_320px] max-w-[460px] flex items-center gap-2.5 h-11 rounded-xl border border-linha bg-white px-3.5 text-suave">
               <Icone nome="busca" tamanho={16} />
@@ -122,6 +129,7 @@ export function Inicio({ clinicas, email, aoCadastrar }: { clinicas: MinhaClinic
             <h3 className="text-lg font-bold">Agenda de hoje</h3>
             <div className="rounded-2xl bg-white p-8 text-center text-sm text-suave">A agenda aparece aqui assim que o módulo de agenda estiver pronto.</div>
           </section>
+          </>}
         </main>
 
         <aside className="flex-[1_1_280px] max-w-[320px] min-w-0 bg-white px-5 py-7 flex flex-col gap-4">
