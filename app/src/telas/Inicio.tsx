@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { nomeDoPapel, supabase, type Papel } from '../lib/supabase'
 import { Icone, type NomeIcone } from '../componentes/Icone'
 import { ConfigClinica } from './ConfigClinica'
+import { Usuarios } from './Usuarios'
 
 export type MinhaClinica = { id: string; nome_fantasia: string; papel: Papel }
 
 type Registro = { id: number; tabela: string; acao: string; feito_em: string }
 
-type Tela = 'inicio' | 'clinica'
+type Tela = 'inicio' | 'clinica' | 'usuarios'
 
 const menuLateral: { nome: string; icone: NomeIcone; tela?: Tela }[] = [
   { nome: 'Início', icone: 'inicio', tela: 'inicio' },
@@ -15,6 +16,7 @@ const menuLateral: { nome: string; icone: NomeIcone; tela?: Tela }[] = [
   { nome: 'Clientes', icone: 'clientes' },
   { nome: 'Financeiro', icone: 'financeiro' },
   { nome: 'Configurações da clínica', icone: 'configuracoes', tela: 'clinica' },
+  { nome: 'Usuários e acessos', icone: 'acessos', tela: 'usuarios' },
 ]
 
 const secoes = ['Agenda', 'Clientes', 'Serviços', 'Equipe e salas', 'Caixa', 'Pacotes']
@@ -29,7 +31,7 @@ const nomeDaTabela: Record<string, string> = {
 const nomeDaAcao: Record<string, string> = { INSERT: 'criado', UPDATE: 'alterado', DELETE: 'removido' }
 
 /** Tela inicial no visual aprovado em 09/12. Números aparecem conforme cada módulo fica pronto. */
-export function Inicio({ clinicas, email, aoCadastrar }: { clinicas: MinhaClinica[]; email: string; aoCadastrar: () => void }) {
+export function Inicio({ clinicas, email, meuId, aoCadastrar }: { clinicas: MinhaClinica[]; email: string; meuId: string; aoCadastrar: () => void }) {
   const [atualId, setAtualId] = useState(clinicas[0].id)
   const atual = clinicas.find((c) => c.id === atualId) ?? clinicas[0]
   const [historico, setHistorico] = useState<Registro[] | null>(null)
@@ -54,7 +56,7 @@ export function Inicio({ clinicas, email, aoCadastrar }: { clinicas: MinhaClinic
         <nav aria-label="Menu principal" className="flex flex-[1_1_280px] max-w-[300px] min-w-0">
           <div className="w-16 bg-primaria flex flex-col items-center gap-3.5 py-5">
             <div className="h-10 w-10 rounded-xl bg-white text-primaria font-bold flex items-center justify-center">E</div>
-            {menuLateral.map((m, i) => (
+            {menuLateral.filter((m) => m.tela !== 'usuarios' || atual.papel === 'dono').map((m, i) => (
               <button key={m.nome} aria-label={m.nome} title={m.tela ? m.nome : `${m.nome}: em breve`} disabled={!m.tela}
                 aria-current={m.tela === tela ? 'page' : undefined} onClick={() => m.tela && setTela(m.tela)}
                 className={`h-11 w-11 rounded-xl flex items-center justify-center ${i === 0 ? 'mt-4 ' : ''}${m.tela === tela ? 'bg-white/20 text-white' : 'text-[#dcebfa] hover:bg-white/10 disabled:opacity-50'}`}>
@@ -92,7 +94,8 @@ export function Inicio({ clinicas, email, aoCadastrar }: { clinicas: MinhaClinic
         </nav>
 
         <main className="flex-[999_1_560px] min-w-0 p-7 flex flex-col gap-6">
-          {tela === 'clinica' ? <ConfigClinica key={atual.id} clinicaId={atual.id} papel={atual.papel} /> : <>
+          {tela === 'clinica' ? <ConfigClinica key={atual.id} clinicaId={atual.id} papel={atual.papel} />
+          : tela === 'usuarios' && atual.papel === 'dono' ? <Usuarios key={atual.id} clinicaId={atual.id} nomeClinica={atual.nome_fantasia} meuId={meuId} /> : <>
           <div className="flex flex-wrap gap-4 items-center justify-between">
             <label className="flex-[1_1_320px] max-w-[460px] flex items-center gap-2.5 h-11 rounded-xl border border-linha bg-white px-3.5 text-suave">
               <Icone nome="busca" tamanho={16} />
