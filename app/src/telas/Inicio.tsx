@@ -3,17 +3,18 @@ import { nomeDoPapel, supabase, type Papel } from '../lib/supabase'
 import { Icone, type NomeIcone } from '../componentes/Icone'
 import { ConfigClinica } from './ConfigClinica'
 import { Usuarios } from './Usuarios'
+import { Clientes } from './Clientes'
 
 export type MinhaClinica = { id: string; nome_fantasia: string; papel: Papel }
 
 type Registro = { id: number; tabela: string; acao: string; feito_em: string }
 
-type Tela = 'inicio' | 'clinica' | 'usuarios'
+type Tela = 'inicio' | 'clinica' | 'usuarios' | 'clientes'
 
 const menuLateral: { nome: string; icone: NomeIcone; tela?: Tela }[] = [
   { nome: 'Início', icone: 'inicio', tela: 'inicio' },
   { nome: 'Agenda', icone: 'agenda' },
-  { nome: 'Clientes', icone: 'clientes' },
+  { nome: 'Clientes', icone: 'clientes', tela: 'clientes' },
   { nome: 'Financeiro', icone: 'financeiro' },
   { nome: 'Configurações da clínica', icone: 'configuracoes', tela: 'clinica' },
   { nome: 'Usuários e acessos', icone: 'acessos', tela: 'usuarios' },
@@ -27,6 +28,9 @@ const nomeDaTabela: Record<string, string> = {
   horarios_funcionamento: 'Horário de funcionamento',
   dias_fechados: 'Dias fechados',
   acessos: 'Acesso de usuário',
+  convites: 'Convite',
+  clientes: 'Cadastro de cliente',
+  clientes_contato: 'Contato de cliente',
 }
 const nomeDaAcao: Record<string, string> = { INSERT: 'criado', UPDATE: 'alterado', DELETE: 'removido' }
 
@@ -94,7 +98,8 @@ export function Inicio({ clinicas, email, meuId, aoCadastrar }: { clinicas: Minh
         </nav>
 
         <main className="flex-[999_1_560px] min-w-0 p-7 flex flex-col gap-6">
-          {tela === 'clinica' ? <ConfigClinica key={atual.id} clinicaId={atual.id} papel={atual.papel} />
+          {tela === 'clientes' ? <Clientes key={atual.id} clinicaId={atual.id} papel={atual.papel} />
+          : tela === 'clinica' ? <ConfigClinica key={atual.id} clinicaId={atual.id} papel={atual.papel} />
           : tela === 'usuarios' && atual.papel === 'dono' ? <Usuarios key={atual.id} clinicaId={atual.id} nomeClinica={atual.nome_fantasia} meuId={meuId} /> : <>
           <div className="flex flex-wrap gap-4 items-center justify-between">
             <label className="flex-[1_1_320px] max-w-[460px] flex items-center gap-2.5 h-11 rounded-xl border border-linha bg-white px-3.5 text-suave">

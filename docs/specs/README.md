@@ -20,3 +20,13 @@ Documentos de produto que guiam o código. Os links abrem na conta do Paul.
 - Pendente do P1: aviso de conflito com agendamentos já marcados, que entra junto com a agenda (I1).
 - P2 Usuários e perfis: lista da equipe com papel, limite de desconto da recepção, profissional que vê a agenda das colegas, bloquear e reativar; convites de 72 horas por link (copiar ou WhatsApp), com aceite só pelo e-mail convidado; criação de conta; verificação em duas etapas obrigatória para o dono.
 - Pendente do P2: envio automático do convite por e-mail (entra com o Resend) e trava de duas etapas também no banco (entra com o Supabase ligado). Na hospedagem, o endereço /convite/... precisa abrir o app (configuração de página única).
+
+## P6 Cadastro de clientes, primeira parte (18/12/2026)
+
+- Ficha com identificação, contato, endereço (CEP pelo ViaCEP), responsável legal, origem, etiquetas e observações. Cadastro pede só nome e WhatsApp.
+- Contato e documentos ficam em `clientes_contato`: profissional só vê se a clínica liberar (`clinicas.profissional_ve_contato`).
+- Profissional vê só as clientes que atendeu ou tem horário. Até a agenda existir, não vê nenhuma (regra em `vejo_cliente`).
+- WhatsApp e CPF não se repetem na mesma clínica. Menor de 18 anos exige responsável. CPF obrigatório só se a clínica ligar `exige_cpf_cliente`.
+- Busca sem acento por nome, nome social, etiqueta, telefone, CPF e e-mail.
+- Cliente nunca é apagada: inativar e reativar. Toda alteração vai para o histórico.
+- Pendente do P6: anamnese e alertas de saúde, consentimentos LGPD e termo, registro de acessos à ficha, exportar e anonimizar, importação de planilha, aviso e mesclagem de duplicados por nome ou e-mail, indicadores e filtros da lista.

@@ -3,6 +3,8 @@
 {
   "name": "estetica-saas",
   "compatibility_date": "2026-12-01",
+  // Cada pull request ganha uma cópia de teste (Worker Preview). O bloco pode ficar vazio.
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"

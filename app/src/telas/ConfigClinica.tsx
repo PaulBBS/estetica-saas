@@ -31,6 +31,7 @@ type Clinica = {
   sinal_prazo_minutos: number
   politica_cancelamento: string | null
   profissional_ve_contato: boolean
+  exige_cpf_cliente: boolean
 }
 
 type Turno = { dia_semana: number; turno: number; abre: string; fecha: string }
@@ -97,11 +98,11 @@ export function ConfigClinica({ clinicaId, papel }: { clinicaId: string; papel: 
     // Só os campos editáveis desta tela vão para o banco (o documento não muda depois do cadastro).
     const editaveis = (({ nome_fantasia, razao_social, inscricao_municipal, whatsapp, telefone, email, instagram, site, cep, logradouro, numero,
       complemento, bairro, cidade, uf, codigo_ibge, grade_minutos, higienizacao_minutos, online_ativo, online_antecedencia_min_horas,
-      online_antecedencia_max_dias, sinal_percentual, sinal_prazo_minutos, politica_cancelamento, profissional_ve_contato }) => ({
+      online_antecedencia_max_dias, sinal_percentual, sinal_prazo_minutos, politica_cancelamento, profissional_ve_contato, exige_cpf_cliente }) => ({
       nome_fantasia, razao_social, inscricao_municipal, whatsapp: soDigitos(whatsapp), telefone, email, instagram, site,
       cep: cep ? soDigitos(cep) : null, logradouro, numero, complemento, bairro, cidade, uf, codigo_ibge, grade_minutos,
       higienizacao_minutos, online_ativo, online_antecedencia_min_horas, online_antecedencia_max_dias, sinal_percentual,
-      sinal_prazo_minutos, politica_cancelamento, profissional_ve_contato }))(c!)
+      sinal_prazo_minutos, politica_cancelamento, profissional_ve_contato, exige_cpf_cliente }))(c!)
     const r1 = await supabase!.from('clinicas').update(editaveis).eq('id', c!.id)
     // A semana de horários só é regravada quando mudou, para não encher o histórico.
     const mudouHorario = JSON.stringify(turnos) !== turnosSalvos
@@ -253,13 +254,22 @@ export function ConfigClinica({ clinicaId, papel }: { clinicaId: string; papel: 
         )}
 
         {aba === 'Privacidade' && (
-          <label className="flex items-start gap-3 text-sm">
-            <input type="checkbox" className="mt-1" disabled={!podeEditar} checked={c.profissional_ve_contato} onChange={(e) => mudar('profissional_ve_contato', e.target.checked)} />
-            <span>
-              <span className="font-medium">Profissionais veem telefone e e-mail das clientes</span>
-              <span className="block text-suave mt-1">Desligado por padrão. A recepção e o dono sempre veem.</span>
-            </span>
-          </label>
+          <div className="flex flex-col gap-5">
+            <label className="flex items-start gap-3 text-sm">
+              <input type="checkbox" className="mt-1" disabled={!podeEditar} checked={c.profissional_ve_contato} onChange={(e) => mudar('profissional_ve_contato', e.target.checked)} />
+              <span>
+                <span className="font-medium">Profissionais veem telefone e e-mail das clientes</span>
+                <span className="block text-suave mt-1">Desligado por padrão. A recepção e o dono sempre veem.</span>
+              </span>
+            </label>
+            <label className="flex items-start gap-3 text-sm">
+              <input type="checkbox" className="mt-1" disabled={!podeEditar} checked={c.exige_cpf_cliente} onChange={(e) => mudar('exige_cpf_cliente', e.target.checked)} />
+              <span>
+                <span className="font-medium">CPF obrigatório no cadastro de clientes</span>
+                <span className="block text-suave mt-1">Ligue se a clínica emite nota fiscal. Vale para cadastros novos e para quem for editado.</span>
+              </span>
+            </label>
+          </div>
         )}
       </div>
     </div>
