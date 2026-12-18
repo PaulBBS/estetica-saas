@@ -89,7 +89,7 @@ export function Usuarios({ clinicaId, nomeClinica, meuId }: { clinicaId: string;
                 Desconto até
                 <input type="number" min={0} max={100} className="h-9 w-16 rounded-lg border border-linha px-2"
                   defaultValue={a.ajustes.desconto_max ?? 10}
-                  onBlur={(e) => salvarAcesso(a, { ajustes: { desconto_max: Number(e.target.value) } })} />%
+                  onBlur={(e) => { const v = Number(e.target.value); if (v !== (a.ajustes.desconto_max ?? 10)) salvarAcesso(a, { ajustes: { desconto_max: v } }) }} />%
               </label>
             )}
             {a.papel === 'profissional' && (
