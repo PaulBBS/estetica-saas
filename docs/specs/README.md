@@ -50,3 +50,13 @@ Documentos de produto que guiam o código. Os links abrem na conta do Paul.
 - Quem decide o registro: a clínica (`segmento`: estética, saúde ou ambos), o serviço (`registro`: nenhum, avaliação ou prontuário) e a profissional (prontuário só com registro em conselho: CRM, CRBM, CRO, COREN, CREFITO, CRN, com número e UF).
 - Próxima etapa é a agenda, com serviços simples: nome, categoria, duração, preço, quem faz e em que salas. Custos, ficha técnica e variações ficam para depois.
 - Toda a equipe vê profissionais, salas e serviços; só o dono cadastra e altera. Nada é apagado: inativar.
+
+## Agenda v1 (18/12/2026)
+
+- Tela Agenda: um dia por vez, uma coluna por profissional, linhas pela grade da clínica, só dentro do horário de funcionamento; dias fechados avisam.
+- Dono e recepção marcam clicando num horário livre (cliente, serviço que a profissional faz, sala permitida para o serviço, início) e remarcam.
+- O banco garante: sem dois atendimentos da mesma profissional ou da mesma sala no mesmo período, contando a higienização; início na grade; dentro do funcionamento; fora de dia fechado; serviço, profissional, sala e cliente ativos e da mesma clínica.
+- Cada agendamento guarda o preço e o retrato da política de pagamento e cancelamento do momento em que foi marcado.
+- Status: agendado → confirmado → em atendimento → realizado; agendado ou confirmado → cancelado (com motivo; marca se foi fora do prazo) ou faltou (só depois do horário). Nada é apagado.
+- A profissional vê os próprios atendimentos (e os das colegas, se o dono liberar em Usuários), inicia e conclui; não marca nem cancela. Passa a ver a ficha das clientes que atende; o contato segue a regra da clínica.
+- Pendentes: horário próprio e bloqueios de cada profissional, equipamentos, visão da semana, agendamento online, lembretes por WhatsApp, cobrança do sinal, taxa de falta e baixa de pacote (com o caixa), ficha de avaliação e prontuário a partir do atendimento.
