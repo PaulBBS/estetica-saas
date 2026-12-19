@@ -4,17 +4,19 @@ import { Icone, type NomeIcone } from '../componentes/Icone'
 import { ConfigClinica } from './ConfigClinica'
 import { Usuarios } from './Usuarios'
 import { Clientes } from './Clientes'
+import { Cadastros } from './Cadastros'
 
 export type MinhaClinica = { id: string; nome_fantasia: string; papel: Papel }
 
 type Registro = { id: number; tabela: string; acao: string; feito_em: string }
 
-type Tela = 'inicio' | 'clinica' | 'usuarios' | 'clientes'
+type Tela = 'inicio' | 'clinica' | 'usuarios' | 'clientes' | 'cadastros'
 
 const menuLateral: { nome: string; icone: NomeIcone; tela?: Tela }[] = [
   { nome: 'Início', icone: 'inicio', tela: 'inicio' },
   { nome: 'Agenda', icone: 'agenda' },
   { nome: 'Clientes', icone: 'clientes', tela: 'clientes' },
+  { nome: 'Serviços e equipe', icone: 'servicos', tela: 'cadastros' },
   { nome: 'Financeiro', icone: 'financeiro' },
   { nome: 'Configurações da clínica', icone: 'configuracoes', tela: 'clinica' },
   { nome: 'Usuários e acessos', icone: 'acessos', tela: 'usuarios' },
@@ -31,6 +33,9 @@ const nomeDaTabela: Record<string, string> = {
   convites: 'Convite',
   clientes: 'Cadastro de cliente',
   clientes_contato: 'Contato de cliente',
+  profissionais: 'Profissional',
+  salas: 'Sala',
+  servicos: 'Serviço',
 }
 const nomeDaAcao: Record<string, string> = { INSERT: 'criado', UPDATE: 'alterado', DELETE: 'removido' }
 
@@ -98,7 +103,8 @@ export function Inicio({ clinicas, email, meuId, aoCadastrar }: { clinicas: Minh
         </nav>
 
         <main className="flex-[999_1_560px] min-w-0 p-7 flex flex-col gap-6">
-          {tela === 'clientes' ? <Clientes key={atual.id} clinicaId={atual.id} papel={atual.papel} />
+          {tela === 'cadastros' ? <Cadastros key={atual.id} clinicaId={atual.id} papel={atual.papel} />
+          : tela === 'clientes' ? <Clientes key={atual.id} clinicaId={atual.id} papel={atual.papel} />
           : tela === 'clinica' ? <ConfigClinica key={atual.id} clinicaId={atual.id} papel={atual.papel} />
           : tela === 'usuarios' && atual.papel === 'dono' ? <Usuarios key={atual.id} clinicaId={atual.id} nomeClinica={atual.nome_fantasia} meuId={meuId} /> : <>
           <div className="flex flex-wrap gap-4 items-center justify-between">

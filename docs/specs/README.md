@@ -42,3 +42,11 @@ Documentos de produto que guiam o código. Os links abrem na conta do Paul.
 - Cada agendamento vai copiar a política vigente (`politica_atual`) quando for marcado: mudanças valem só para agendamentos novos.
 - A aplicação das regras (cobrar, devolver, gerar crédito) entra com a agenda e o caixa.
 - Ainda em aberto: cancelamento tardio de sessão de pacote desconta a sessão? Remarcação tardia conta como cancelamento?
+
+## Estética e saúde; P3, P4 e P5 simples (decisões de 18/12/2026)
+
+- O sistema atende estética e saúde: médicos (dermato, cirurgião), fisioterapia, nutrição, biomedicina e enfermagem estética.
+- Saúde usa prontuário; estética usa ficha de avaliação (queixa e objetivo, análise da pele, medidas corporais, fotos e plano de tratamento).
+- Quem decide o registro: a clínica (`segmento`: estética, saúde ou ambos), o serviço (`registro`: nenhum, avaliação ou prontuário) e a profissional (prontuário só com registro em conselho: CRM, CRBM, CRO, COREN, CREFITO, CRN, com número e UF).
+- Próxima etapa é a agenda, com serviços simples: nome, categoria, duração, preço, quem faz e em que salas. Custos, ficha técnica e variações ficam para depois.
+- Toda a equipe vê profissionais, salas e serviços; só o dono cadastra e altera. Nada é apagado: inativar.
