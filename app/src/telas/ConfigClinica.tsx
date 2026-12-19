@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { soDigitos, supabase, type Papel } from '../lib/supabase'
+import { resumoPolitica } from '../lib/politica'
 import { botaoPrimario, botaoTexto, campo, Campo, Erro } from '../componentes/ui'
 
 type Clinica = {
@@ -32,12 +33,22 @@ type Clinica = {
   politica_cancelamento: string | null
   profissional_ve_contato: boolean
   exige_cpf_cliente: boolean
+  paga_no_atendimento: boolean
+  vende_pacote: boolean
+  cancelamento_prazo_minutos: number
+  cancelamento_tardio_sinal: 'perde' | 'credito' | 'devolve'
+  falta_perde_sinal: boolean
+  falta_desconta_pacote: boolean
+  falta_taxa_tipo: 'fixa' | 'percentual' | null
+  falta_taxa_centavos: number | null
+  falta_taxa_percentual: number | null
+  estorno_cartao_desconta_taxa: boolean
 }
 
 type Turno = { dia_semana: number; turno: number; abre: string; fecha: string }
 type DiaFechado = { id: string; data: string; motivo: string | null }
 
-const abas = ['Dados e contato', 'Endereço', 'Funcionamento', 'Agendamento online', 'Privacidade'] as const
+const abas = ['Dados e contato', 'Endereço', 'Funcionamento', 'Pagamento e cancelamento', 'Agendamento online', 'Privacidade'] as const
 type Aba = (typeof abas)[number]
 const dias = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
@@ -70,7 +81,7 @@ export function ConfigClinica({ clinicaId, papel }: { clinicaId: string; papel: 
 
   if (!c) return <p className="text-sm text-suave">Carregando os dados da clínica…</p>
 
-  const mudar = <K extends keyof Clinica>(chave: K, valor: Clinica[K]) => setC({ ...c, [chave]: valor })
+  const mudar = <K extends keyof Clinica>(chave: K, valor: Clinica[K]) => setC((atual) => (atual ? { ...atual, [chave]: valor } : atual))
   const texto = (chave: keyof Clinica) => ({
     className: campo,
     disabled: !podeEditar,
@@ -98,11 +109,15 @@ export function ConfigClinica({ clinicaId, papel }: { clinicaId: string; papel: 
     // Só os campos editáveis desta tela vão para o banco (o documento não muda depois do cadastro).
     const editaveis = (({ nome_fantasia, razao_social, inscricao_municipal, whatsapp, telefone, email, instagram, site, cep, logradouro, numero,
       complemento, bairro, cidade, uf, codigo_ibge, grade_minutos, higienizacao_minutos, online_ativo, online_antecedencia_min_horas,
-      online_antecedencia_max_dias, sinal_percentual, sinal_prazo_minutos, politica_cancelamento, profissional_ve_contato, exige_cpf_cliente }) => ({
+      online_antecedencia_max_dias, sinal_percentual, sinal_prazo_minutos, politica_cancelamento, profissional_ve_contato, exige_cpf_cliente, paga_no_atendimento, vende_pacote,
+      cancelamento_prazo_minutos, cancelamento_tardio_sinal, falta_perde_sinal, falta_desconta_pacote, falta_taxa_tipo,
+      falta_taxa_centavos, falta_taxa_percentual, estorno_cartao_desconta_taxa }) => ({
       nome_fantasia, razao_social, inscricao_municipal, whatsapp: soDigitos(whatsapp), telefone, email, instagram, site,
       cep: cep ? soDigitos(cep) : null, logradouro, numero, complemento, bairro, cidade, uf, codigo_ibge, grade_minutos,
       higienizacao_minutos, online_ativo, online_antecedencia_min_horas, online_antecedencia_max_dias, sinal_percentual,
-      sinal_prazo_minutos, politica_cancelamento, profissional_ve_contato, exige_cpf_cliente }))(c!)
+      sinal_prazo_minutos, politica_cancelamento, profissional_ve_contato, exige_cpf_cliente, paga_no_atendimento, vende_pacote,
+      cancelamento_prazo_minutos, cancelamento_tardio_sinal, falta_perde_sinal, falta_desconta_pacote, falta_taxa_tipo,
+      falta_taxa_centavos, falta_taxa_percentual, estorno_cartao_desconta_taxa }))(c!)
     const r1 = await supabase!.from('clinicas').update(editaveis).eq('id', c!.id)
     // A semana de horários só é regravada quando mudou, para não encher o histórico.
     const mudouHorario = JSON.stringify(turnos) !== turnosSalvos
@@ -243,14 +258,13 @@ export function ConfigClinica({ clinicaId, papel }: { clinicaId: string; papel: 
             <Grade>
               <Campo rotulo="Antecedência mínima (horas)"><input className={campo} type="number" min={0} disabled={!podeEditar} value={c.online_antecedencia_min_horas} onChange={(e) => mudar('online_antecedencia_min_horas', Number(e.target.value))} /></Campo>
               <Campo rotulo="Agenda aberta até (dias à frente)"><input className={campo} type="number" min={1} disabled={!podeEditar} value={c.online_antecedencia_max_dias} onChange={(e) => mudar('online_antecedencia_max_dias', Number(e.target.value))} /></Campo>
-              <Campo rotulo="Sinal via Pix (% do serviço; 0 = sem sinal)"><input className={campo} type="number" min={0} max={100} disabled={!podeEditar} value={c.sinal_percentual} onChange={(e) => mudar('sinal_percentual', Number(e.target.value))} /></Campo>
-              <Campo rotulo="Prazo para pagar o sinal (minutos)"><input className={campo} type="number" min={1} disabled={!podeEditar} value={c.sinal_prazo_minutos} onChange={(e) => mudar('sinal_prazo_minutos', Number(e.target.value))} /></Campo>
             </Grade>
-            <Campo rotulo="Política de cancelamento e reembolso do sinal (a cliente vê antes de pagar)">
-              <textarea className={`${campo} h-28 py-2.5`} disabled={!podeEditar} value={c.politica_cancelamento ?? ''} onChange={(e) => mudar('politica_cancelamento', e.target.value || null)} />
-            </Campo>
-            <p className="text-xs text-suave">Mudanças no sinal e na política valem só para agendamentos novos.</p>
+            <p className="text-xs text-suave">O sinal e as regras de cancelamento ficam na aba Pagamento e cancelamento.</p>
           </div>
+        )}
+
+        {aba === 'Pagamento e cancelamento' && (
+          <PagamentoCancelamento c={c} podeEditar={podeEditar} mudar={mudar} />
         )}
 
         {aba === 'Privacidade' && (
@@ -308,6 +322,115 @@ function DiasFechados({ lista, podeEditar, aoAdicionar, aoRemover }: {
           <button className={botaoPrimario} disabled={!data} onClick={() => { aoAdicionar(data, motivo); setData(''); setMotivo('') }}>Adicionar</button>
         </div>
       )}
+    </div>
+  )
+}
+
+type Mudar = <K extends keyof Clinica>(chave: K, valor: Clinica[K]) => void
+
+const opcoesSinalTardio: [Clinica['cancelamento_tardio_sinal'], string][] = [
+  ['credito', 'Vira crédito para usar em outro horário'],
+  ['devolve', 'É devolvido à cliente'],
+  ['perde', 'Fica com a clínica'],
+]
+
+function PagamentoCancelamento({ c, podeEditar, mudar }: { c: Clinica; podeEditar: boolean; mudar: Mudar }) {
+  const caixa = (chave: 'paga_no_atendimento' | 'vende_pacote' | 'falta_perde_sinal' | 'falta_desconta_pacote' | 'estorno_cartao_desconta_taxa', titulo: string, ajuda?: string) => (
+    <label className="flex items-start gap-3 text-sm">
+      <input type="checkbox" className="mt-1" disabled={!podeEditar} checked={c[chave]} onChange={(e) => mudar(chave, e.target.checked)} />
+      <span><span className="font-medium">{titulo}</span>{ajuda && <span className="block text-suave mt-0.5">{ajuda}</span>}</span>
+    </label>
+  )
+  const temSinal = c.sinal_percentual > 0
+  const horas = Math.floor(c.cancelamento_prazo_minutos / 60)
+  const minutos = c.cancelamento_prazo_minutos % 60
+
+  return (
+    <div className="flex flex-col gap-7">
+      <section className="flex flex-col gap-3">
+        <h3 className="font-semibold">Quando a cliente paga</h3>
+        {caixa('paga_no_atendimento', 'No atendimento', 'Paga na recepção, no dia.')}
+        {caixa('vende_pacote', 'Pacote antecipado', 'Compra várias sessões antes, à vista ou parcelado.')}
+        <Grade>
+          <Campo rotulo="Sinal ao reservar (% do serviço; 0 = sem sinal)">
+            <input className={campo} type="number" min={0} max={100} disabled={!podeEditar} value={c.sinal_percentual} onChange={(e) => mudar('sinal_percentual', Number(e.target.value))} />
+          </Campo>
+          <Campo rotulo="Prazo para pagar o sinal (minutos)">
+            <input className={campo} type="number" min={1} disabled={!podeEditar || !temSinal} value={c.sinal_prazo_minutos} onChange={(e) => mudar('sinal_prazo_minutos', Number(e.target.value))} />
+          </Campo>
+        </Grade>
+        <p className="text-xs text-suave">O atendimento só é concluído pago: o sistema não deixa valor em aberto.</p>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h3 className="font-semibold">Cancelar ou remarcar</h3>
+        <Grade>
+          <Campo rotulo="Sem perder nada até (horas antes)">
+            <input className={campo} type="number" min={0} max={72} disabled={!podeEditar} value={horas}
+              onChange={(e) => mudar('cancelamento_prazo_minutos', Math.max(0, Number(e.target.value)) * 60 + minutos)} />
+          </Campo>
+          <Campo rotulo="e minutos">
+            <select className={campo} disabled={!podeEditar} value={minutos} onChange={(e) => mudar('cancelamento_prazo_minutos', horas * 60 + Number(e.target.value))}>
+              {[0, 15, 30, 45].map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+          </Campo>
+        </Grade>
+        <Campo rotulo="Se cancelar depois desse prazo, o sinal pago">
+          <select className={campo} disabled={!podeEditar || !temSinal} value={c.cancelamento_tardio_sinal}
+            onChange={(e) => mudar('cancelamento_tardio_sinal', e.target.value as Clinica['cancelamento_tardio_sinal'])}>
+            {opcoesSinalTardio.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
+          </select>
+        </Campo>
+        {caixa('estorno_cartao_desconta_taxa', 'Pagamento no cartão devolvido depois do prazo da administradora: desconta a taxa do cartão',
+          'A administradora não devolve a taxa que cobrou da clínica. Vale para qualquer devolução: sinal, pacote ou serviço.')}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h3 className="font-semibold">Quando a cliente falta sem avisar</h3>
+        <p className="text-sm text-suave">A falta sempre fica registrada na ficha da cliente. Além disso:</p>
+        {temSinal && caixa('falta_perde_sinal', 'O sinal fica com a clínica')}
+        {c.vende_pacote && caixa('falta_desconta_pacote', 'A sessão do pacote conta como usada')}
+        <Grade>
+          <Campo rotulo="Taxa de falta (cobrada no próximo atendimento)">
+            <select className={campo} disabled={!podeEditar} value={c.falta_taxa_tipo ?? ''}
+              onChange={(e) => {
+                const tipo = (e.target.value || null) as Clinica['falta_taxa_tipo']
+                mudar('falta_taxa_tipo', tipo)
+                mudar('falta_taxa_centavos', tipo === 'fixa' ? (c.falta_taxa_centavos ?? 5000) : null)
+                mudar('falta_taxa_percentual', tipo === 'percentual' ? (c.falta_taxa_percentual ?? 50) : null)
+              }}>
+              <option value="">Sem taxa</option>
+              <option value="fixa">Valor fixo</option>
+              <option value="percentual">% do serviço</option>
+            </select>
+          </Campo>
+          {c.falta_taxa_tipo === 'fixa' && (
+            <Campo rotulo="Valor da taxa (R$)">
+              <input className={campo} type="number" min={1} step="0.01" disabled={!podeEditar} value={(c.falta_taxa_centavos ?? 0) / 100}
+                onChange={(e) => mudar('falta_taxa_centavos', Math.round(Number(e.target.value) * 100) || null)} />
+            </Campo>
+          )}
+          {c.falta_taxa_tipo === 'percentual' && (
+            <Campo rotulo="Taxa (% do serviço)">
+              <input className={campo} type="number" min={1} max={100} disabled={!podeEditar} value={c.falta_taxa_percentual ?? ''}
+                onChange={(e) => mudar('falta_taxa_percentual', Number(e.target.value) || null)} />
+            </Campo>
+          )}
+        </Grade>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <Campo rotulo="Observações extras (opcional)">
+          <textarea className={`${campo} h-24 py-2.5`} disabled={!podeEditar} value={c.politica_cancelamento ?? ''} onChange={(e) => mudar('politica_cancelamento', e.target.value || null)} />
+        </Campo>
+        <div className="rounded-2xl border border-linha bg-fundo/40 p-4">
+          <p className="text-xs font-semibold text-suave mb-2">Como a cliente vai ler</p>
+          <ul className="list-disc pl-5 text-sm space-y-1">
+            {resumoPolitica(c).map((linha) => <li key={linha}>{linha}</li>)}
+          </ul>
+        </div>
+        <p className="text-xs text-suave">Mudanças valem só para agendamentos marcados depois de salvar.</p>
+      </section>
     </div>
   )
 }

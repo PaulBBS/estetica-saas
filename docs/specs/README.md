@@ -30,3 +30,15 @@ Documentos de produto que guiam o código. Os links abrem na conta do Paul.
 - Busca sem acento por nome, nome social, etiqueta, telefone, CPF e e-mail.
 - Cliente nunca é apagada: inativar e reativar. Toda alteração vai para o histórico.
 - Pendente do P6: anamnese e alertas de saúde, consentimentos LGPD e termo, registro de acessos à ficha, exportar e anonimizar, importação de planilha, aviso e mesclagem de duplicados por nome ou e-mail, indicadores e filtros da lista.
+
+## Pagamento, cancelamento e falta (decisões de 18/12/2026)
+
+- Momentos de pagamento que a clínica liga ou desliga: sinal ao reservar (% e prazo), no atendimento, pacote antecipado. Pelo menos um entre "no atendimento" e "pacote".
+- "Ficar devendo" não é oferecido: o atendimento só fecha pago.
+- Cancelar ou remarcar sem custo até um prazo antes do horário; padrão 1h30, cada clínica muda.
+- Cancelamento depois do prazo: a clínica escolhe se o sinal vira crédito (padrão), é devolvido ou fica com a clínica.
+- Falta sem aviso: sempre registrada; a clínica escolhe se o sinal fica com ela, se a sessão do pacote é descontada e se cobra taxa (valor fixo em centavos ou % do serviço, cobrada no próximo atendimento).
+- Pagamento no cartão devolvido depois do prazo de cancelamento da administradora: a taxa do cartão sai do valor devolvido (regra do dono). Prazo e taxa de cada pagamento virão do gateway.
+- Cada agendamento vai copiar a política vigente (`politica_atual`) quando for marcado: mudanças valem só para agendamentos novos.
+- A aplicação das regras (cobrar, devolver, gerar crédito) entra com a agenda e o caixa.
+- Ainda em aberto: cancelamento tardio de sessão de pacote desconta a sessão? Remarcação tardia conta como cancelamento?
