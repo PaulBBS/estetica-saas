@@ -43,6 +43,7 @@ type Clinica = {
   falta_taxa_centavos: number | null
   falta_taxa_percentual: number | null
   estorno_cartao_desconta_taxa: boolean
+  segmento: 'estetica' | 'saude' | 'ambos'
 }
 
 type Turno = { dia_semana: number; turno: number; abre: string; fecha: string }
@@ -111,13 +112,13 @@ export function ConfigClinica({ clinicaId, papel }: { clinicaId: string; papel: 
       complemento, bairro, cidade, uf, codigo_ibge, grade_minutos, higienizacao_minutos, online_ativo, online_antecedencia_min_horas,
       online_antecedencia_max_dias, sinal_percentual, sinal_prazo_minutos, politica_cancelamento, profissional_ve_contato, exige_cpf_cliente, paga_no_atendimento, vende_pacote,
       cancelamento_prazo_minutos, cancelamento_tardio_sinal, falta_perde_sinal, falta_desconta_pacote, falta_taxa_tipo,
-      falta_taxa_centavos, falta_taxa_percentual, estorno_cartao_desconta_taxa }) => ({
+      falta_taxa_centavos, falta_taxa_percentual, estorno_cartao_desconta_taxa, segmento }) => ({
       nome_fantasia, razao_social, inscricao_municipal, whatsapp: soDigitos(whatsapp), telefone, email, instagram, site,
       cep: cep ? soDigitos(cep) : null, logradouro, numero, complemento, bairro, cidade, uf, codigo_ibge, grade_minutos,
       higienizacao_minutos, online_ativo, online_antecedencia_min_horas, online_antecedencia_max_dias, sinal_percentual,
       sinal_prazo_minutos, politica_cancelamento, profissional_ve_contato, exige_cpf_cliente, paga_no_atendimento, vende_pacote,
       cancelamento_prazo_minutos, cancelamento_tardio_sinal, falta_perde_sinal, falta_desconta_pacote, falta_taxa_tipo,
-      falta_taxa_centavos, falta_taxa_percentual, estorno_cartao_desconta_taxa }))(c!)
+      falta_taxa_centavos, falta_taxa_percentual, estorno_cartao_desconta_taxa, segmento }))(c!)
     const r1 = await supabase!.from('clinicas').update(editaveis).eq('id', c!.id)
     // A semana de horários só é regravada quando mudou, para não encher o histórico.
     const mudouHorario = JSON.stringify(turnos) !== turnosSalvos
@@ -184,6 +185,13 @@ export function ConfigClinica({ clinicaId, papel }: { clinicaId: string; papel: 
         {aba === 'Dados e contato' && (
           <Grade>
             <Campo rotulo="Nome da clínica"><input {...texto('nome_fantasia')} required /></Campo>
+            <Campo rotulo="Segmento">
+              <select className={campo} disabled={!podeEditar} value={c.segmento} onChange={(e) => mudar('segmento', e.target.value as Clinica['segmento'])}>
+                <option value="estetica">Estética (ficha de avaliação)</option>
+                <option value="saude">Saúde (prontuário)</option>
+                <option value="ambos">Estética e saúde</option>
+              </select>
+            </Campo>
             <Campo rotulo="Razão social"><input {...texto('razao_social')} /></Campo>
             <Campo rotulo={c.tipo_documento.toUpperCase()}><input className={campo} disabled value={c.documento} /></Campo>
             <Campo rotulo="Inscrição municipal"><input {...texto('inscricao_municipal')} /></Campo>
