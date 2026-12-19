@@ -5,16 +5,17 @@ import { ConfigClinica } from './ConfigClinica'
 import { Usuarios } from './Usuarios'
 import { Clientes } from './Clientes'
 import { Cadastros } from './Cadastros'
+import { Agenda } from './Agenda'
 
 export type MinhaClinica = { id: string; nome_fantasia: string; papel: Papel }
 
 type Registro = { id: number; tabela: string; acao: string; feito_em: string }
 
-type Tela = 'inicio' | 'clinica' | 'usuarios' | 'clientes' | 'cadastros'
+type Tela = 'inicio' | 'clinica' | 'usuarios' | 'clientes' | 'cadastros' | 'agenda'
 
 const menuLateral: { nome: string; icone: NomeIcone; tela?: Tela }[] = [
   { nome: 'Início', icone: 'inicio', tela: 'inicio' },
-  { nome: 'Agenda', icone: 'agenda' },
+  { nome: 'Agenda', icone: 'agenda', tela: 'agenda' },
   { nome: 'Clientes', icone: 'clientes', tela: 'clientes' },
   { nome: 'Serviços e equipe', icone: 'servicos', tela: 'cadastros' },
   { nome: 'Financeiro', icone: 'financeiro' },
@@ -36,6 +37,7 @@ const nomeDaTabela: Record<string, string> = {
   profissionais: 'Profissional',
   salas: 'Sala',
   servicos: 'Serviço',
+  agendamentos: 'Agendamento',
 }
 const nomeDaAcao: Record<string, string> = { INSERT: 'criado', UPDATE: 'alterado', DELETE: 'removido' }
 
@@ -98,12 +100,13 @@ export function Inicio({ clinicas, email, meuId, aoCadastrar }: { clinicas: Minh
             {atual.papel === 'dono' && (
               <button onClick={aoCadastrar} className="text-left rounded-xl bg-[#f1f6fc] p-4 text-[13px] font-semibold text-primaria">Cadastrar outra clínica</button>
             )}
-            <button disabled className="mt-3 h-11 rounded-xl bg-primaria text-white text-sm font-semibold opacity-60">+ Novo agendamento</button>
+            <button onClick={() => setTela('agenda')} className="mt-3 h-11 rounded-xl bg-primaria text-white text-sm font-semibold hover:bg-primaria-escura">+ Novo agendamento</button>
           </div>
         </nav>
 
         <main className="flex-[999_1_560px] min-w-0 p-7 flex flex-col gap-6">
-          {tela === 'cadastros' ? <Cadastros key={atual.id} clinicaId={atual.id} papel={atual.papel} />
+          {tela === 'agenda' ? <Agenda key={atual.id} clinicaId={atual.id} papel={atual.papel} />
+          : tela === 'cadastros' ? <Cadastros key={atual.id} clinicaId={atual.id} papel={atual.papel} />
           : tela === 'clientes' ? <Clientes key={atual.id} clinicaId={atual.id} papel={atual.papel} />
           : tela === 'clinica' ? <ConfigClinica key={atual.id} clinicaId={atual.id} papel={atual.papel} />
           : tela === 'usuarios' && atual.papel === 'dono' ? <Usuarios key={atual.id} clinicaId={atual.id} nomeClinica={atual.nome_fantasia} meuId={meuId} /> : <>
@@ -141,7 +144,7 @@ export function Inicio({ clinicas, email, meuId, aoCadastrar }: { clinicas: Minh
 
           <section className="flex flex-col gap-3.5">
             <h3 className="text-lg font-bold">Agenda de hoje</h3>
-            <div className="rounded-2xl bg-white p-8 text-center text-sm text-suave">A agenda aparece aqui assim que o módulo de agenda estiver pronto.</div>
+            <div className="rounded-2xl bg-white p-8 text-center text-sm text-suave">Abra a <button className="font-semibold text-primaria" onClick={() => setTela('agenda')}>Agenda</button> para ver e marcar os atendimentos do dia.</div>
           </section>
           </>}
         </main>
