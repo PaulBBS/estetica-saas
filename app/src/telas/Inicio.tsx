@@ -55,8 +55,8 @@ export function Inicio({ clinicas, email, meuId, aoCadastrar }: { clinicas: Minh
   const primeiroNome = email.split('@')[0]
 
   return (
-    <div className="min-h-screen p-3 sm:p-6 flex justify-center">
-      <div className="w-full max-w-[1392px] rounded-[28px] bg-painel flex flex-wrap overflow-hidden shadow-[0_10px_40px_rgba(31,42,55,0.08)]">
+    <div className="min-h-screen flex">
+      <div className="w-full min-h-screen bg-painel flex flex-wrap">
         <nav aria-label="Menu principal" className="flex flex-[1_1_280px] max-w-[300px] min-w-0">
           <div className="w-16 bg-primaria flex flex-col items-center gap-3.5 py-5">
             <div className="h-10 w-10 rounded-xl bg-white text-primaria font-bold flex items-center justify-center">E</div>
@@ -140,7 +140,7 @@ export function Inicio({ clinicas, email, meuId, aoCadastrar }: { clinicas: Minh
           </>}
         </main>
 
-        <aside className="flex-[1_1_280px] max-w-[320px] min-w-0 bg-white px-5 py-7 flex flex-col gap-4">
+        {tela === 'inicio' && <aside className="flex-[1_1_280px] max-w-[320px] min-w-0 bg-white px-5 py-7 flex flex-col gap-4">
           <h3 className="text-xl font-bold">Atividade</h3>
           {atual.papel !== 'dono' && <p className="text-sm text-suave">O histórico de alterações é visível só para o dono.</p>}
           {historico?.length === 0 && atual.papel === 'dono' && <p className="text-sm text-suave">Nenhuma alteração ainda.</p>}
@@ -155,7 +155,7 @@ export function Inicio({ clinicas, email, meuId, aoCadastrar }: { clinicas: Minh
               </li>
             ))}
           </ol>
-        </aside>
+        </aside>}
       </div>
     </div>
   )
